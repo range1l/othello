@@ -1,0 +1,18 @@
+<Window x:Class="Othello.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Реверси" Width="640" Height="720"
+        WindowStartupLocation="CenterScreen">
+    <DockPanel Margin="12">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+            <Button Content="Новая игра" Command="{Binding NewGameCommand}" Padding="12,4" />
+            <TextBlock Text="{Binding Status}" Margin="16,0,0,0"
+                       VerticalAlignment="Center" FontSize="16" />
+        </StackPanel>
+
+        <Border Background="DarkGreen" Margin="0,12,0,0">
+            <TextBlock Text="Здесь будет поле 8×8" Foreground="White"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+    </DockPanel>
+</Window>

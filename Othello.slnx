@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Othello.Core/Othello.Core.csproj" />
+    <Project Path="src/Othello.App/Othello.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Othello.Core.Tests/Othello.Core.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,19 @@
+# Сборка
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+TestResults/
+*.binlog
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+.vscode/
+
+# ОС
+Thumbs.db
+.DS_Store
