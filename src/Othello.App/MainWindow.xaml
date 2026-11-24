@@ -10,9 +10,57 @@
                        VerticalAlignment="Center" FontSize="16" />
         </StackPanel>
 
-        <Border Background="DarkGreen" Margin="0,12,0,0">
-            <TextBlock Text="Здесь будет поле 8×8" Foreground="White"
-                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-        </Border>
+        <!-- Поле рисуется в фиксированном размере 400×400, Viewbox масштабирует его
+             под окно с сохранением пропорций, поэтому оно всегда квадратное. -->
+        <Viewbox Margin="0,12,0,0">
+            <Border Width="400" Height="400" Background="DarkGreen"
+                    BorderBrush="Black" BorderThickness="2">
+                <ItemsControl ItemsSource="{Binding Cells}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="8" Columns="8" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+
+                    <ItemsControl.ItemTemplate>
+                        <!-- DataContext шаблона — CellViewModel, а команда лежит в MainViewModel,
+                             поэтому берём её из DataContext родительского ItemsControl. -->
+                        <DataTemplate>
+                            <Button Command="{Binding DataContext.CellClickCommand,
+                                              RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                    CommandParameter="{Binding}"
+                                    Cursor="Hand">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="Green" BorderBrush="#FF0B3D0B"
+                                                BorderThickness="0.5">
+                                            <ContentPresenter />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+
+                                <Ellipse Margin="5" Stroke="#40000000" StrokeThickness="1">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding State}" Value="Black">
+                                                    <Setter Property="Fill" Value="Black" />
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding State}" Value="White">
+                                                    <Setter Property="Fill" Value="White" />
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+        </Viewbox>
     </DockPanel>
 </Window>
