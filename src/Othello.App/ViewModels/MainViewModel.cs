@@ -13,6 +13,8 @@ public partial class MainViewModel : ReactiveObject
     private IGame _game = new StubGame(); // TODO: заменить на new Game(), когда будет готов Othello.Core.Game
 
     [Reactive] private string _status = "";
+    [Reactive] private int _blackScore;
+    [Reactive] private int _whiteScore;
 
     // 64 клетки по строкам: индекс = Row * Size + Col. Набор клеток постоянный,
     // меняются только их свойства, поэтому ObservableCollection не нужна.
@@ -72,8 +74,8 @@ public partial class MainViewModel : ReactiveObject
 
     private void UpdateStatus()
     {
-        var (black, white) = _game.Score;
+        (BlackScore, WhiteScore) = _game.Score;
         var player = _game.CurrentPlayer == Cell.Black ? "чёрные" : "белые";
-        Status = $"Ход: {player}    Счёт {black} : {white}";
+        Status = $"Ход: {player}";
     }
 }
