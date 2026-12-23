@@ -1,6 +1,5 @@
 using System.Media;
 using System.Windows.Input;
-using Othello.App.Fakes;
 using Othello.Core;
 using ReactiveUI;
 using ReactiveUI.Primitives;
@@ -10,7 +9,8 @@ namespace Othello.App.ViewModels;
 
 public partial class MainViewModel : ReactiveObject
 {
-    private IGame _game = new StubGame(); // TODO: заменить на new Game(), когда будет готов Othello.Core.Game
+    private readonly Func<IGame> _createGame;
+    private IGame _game;
 
     [Reactive] private string _status = "";
     [Reactive] private int _blackScore;
@@ -27,8 +27,10 @@ public partial class MainViewModel : ReactiveObject
     public ICommand GameOverClickCommand { get; } = ReactiveCommand.Create(SystemSounds.Beep.Play);
     public ReactiveCommand<CellViewModel, RxVoid> CellClickCommand { get; }
 
-    public MainViewModel()
+    public MainViewModel(Func<IGame> createGame)
     {
+        _createGame = createGame;
+        _game = _createGame();
         Cells =
         [
             .. from r in Enumerable.Range(0, IGame.Size)
@@ -44,7 +46,7 @@ public partial class MainViewModel : ReactiveObject
 
     private void NewGame()
     {
-        _game = new StubGame();
+        _game = _createGame();
         Refresh();
     }
 
