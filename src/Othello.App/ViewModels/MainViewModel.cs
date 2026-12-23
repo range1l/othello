@@ -15,12 +15,16 @@ public partial class MainViewModel : ReactiveObject
     [Reactive] private string _status = "";
     [Reactive] private int _blackScore;
     [Reactive] private int _whiteScore;
+    [Reactive] private bool _isGameOver;
+    [Reactive] private string _passMessage = "";
+    [Reactive] private string _gameResult = "";
 
     // 64 клетки по строкам: индекс = Row * Size + Col. Набор клеток постоянный,
     // меняются только их свойства, поэтому ObservableCollection не нужна.
     public IReadOnlyList<CellViewModel> Cells { get; }
 
     public ICommand NewGameCommand { get; }
+    public ICommand GameOverClickCommand { get; } = ReactiveCommand.Create(SystemSounds.Beep.Play);
     public ReactiveCommand<CellViewModel, RxVoid> CellClickCommand { get; }
 
     public MainViewModel()
@@ -46,6 +50,9 @@ public partial class MainViewModel : ReactiveObject
 
     private void MakeMove(CellViewModel cell)
     {
+        if (IsGameOver)
+            return;
+
         var result = _game.TryMove(new Position(cell.Row, cell.Col));
         if (!result.Success)
         {
@@ -53,18 +60,19 @@ public partial class MainViewModel : ReactiveObject
             return;
         }
 
-        Refresh();
+        Refresh(result.NextPlayerPassed);
     }
 
-    private void Refresh()
+    private void Refresh(bool nextPlayerPassed = false)
     {
+        IsGameOver = _game.IsOver;
         UpdateCells();
-        UpdateStatus();
+        UpdateStatus(nextPlayerPassed);
     }
 
     private void UpdateCells()
     {
-        var valid = _game.ValidMoves().ToHashSet();
+        HashSet<Position> valid = IsGameOver ? [] : _game.ValidMoves().ToHashSet();
         foreach (var cell in Cells)
         {
             cell.State = _game[cell.Row, cell.Col];
@@ -72,10 +80,27 @@ public partial class MainViewModel : ReactiveObject
         }
     }
 
-    private void UpdateStatus()
+    private void UpdateStatus(bool nextPlayerPassed)
     {
         (BlackScore, WhiteScore) = _game.Score;
-        var player = _game.CurrentPlayer == Cell.Black ? "чёрные" : "белые";
-        Status = $"Ход: {player}";
+        PassMessage = "";
+        GameResult = "";
+
+        if (IsGameOver)
+        {
+            Status = "Игра окончена";
+            GameResult = _game.Winner switch
+            {
+                Cell.Black => "Победили чёрные",
+                Cell.White => "Победили белые",
+                _ => "Ничья"
+            };
+            return;
+        }
+
+        var blackToMove = _game.CurrentPlayer == Cell.Black;
+        Status = blackToMove ? "Ход: чёрные" : "Ход: белые";
+        if (nextPlayerPassed)
+            PassMessage = blackToMove ? "Белые пропускают ход" : "Чёрные пропускают ход";
     }
 }

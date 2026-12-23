@@ -96,17 +96,76 @@
                        VerticalAlignment="Center" TextWrapping="Wrap" />
         </DockPanel>
 
+        <TextBlock DockPanel.Dock="Top" Text="{Binding PassMessage}" Margin="0,8,0,0"
+                   Foreground="#80511B" FontSize="15" HorizontalAlignment="Center">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding PassMessage}" Value="">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+
         <Viewbox Margin="0,14,0,0">
-            <Border Width="400" Height="400" Background="#104F3B"
-                    BorderBrush="#104F3B" BorderThickness="2">
-                <ItemsControl ItemsSource="{Binding Cells}" ItemTemplate="{StaticResource BoardCell}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <UniformGrid Rows="8" Columns="8" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
-            </Border>
+            <Grid Width="400" Height="400">
+                <Border Background="#104F3B" BorderBrush="#104F3B" BorderThickness="2">
+                    <ItemsControl ItemsSource="{Binding Cells}" ItemTemplate="{StaticResource BoardCell}">
+                        <ItemsControl.Style>
+                            <Style TargetType="ItemsControl">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsGameOver}" Value="True">
+                                        <Setter Property="IsEnabled" Value="False" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ItemsControl.Style>
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="8" Columns="8" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </Border>
+                <Grid Background="#880B241B">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsGameOver}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Button Command="{Binding GameOverClickCommand}" Focusable="False">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="Transparent" />
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                    <Border Background="#F3F6F2" CornerRadius="10" Padding="26,20"
+                            HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <StackPanel>
+                            <TextBlock Text="{Binding GameResult}" FontSize="21" FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock FontSize="15" Margin="0,6,0,16" HorizontalAlignment="Center">
+                                <TextBlock.Text>
+                                    <MultiBinding StringFormat="Чёрные {0} : {1} Белые">
+                                        <Binding Path="BlackScore" />
+                                        <Binding Path="WhiteScore" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                            <Button Content="Новая игра" Style="{StaticResource NewGameButton}"
+                                    Command="{Binding NewGameCommand}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
         </Viewbox>
     </DockPanel>
 </Window>
