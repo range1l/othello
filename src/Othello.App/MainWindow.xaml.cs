@@ -1,12 +1,12 @@
 using System.Windows;
-using Othello.App.Fakes;
 using Othello.App.ViewModels;
+using Othello.Core;
 
 namespace Othello.App;
 
 public partial class MainWindow : Window
 {
-    public MainWindow() : this(new MainViewModel(() => new StubGame()))
+    public MainWindow() : this(new MainViewModel(() => new OthelloGame()))
     {
     }
 
