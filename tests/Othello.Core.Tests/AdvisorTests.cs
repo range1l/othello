@@ -49,4 +49,22 @@ public class AdvisorTests
 
         Assert.True(game.IsOver);
     }
+
+    [Fact]
+    public async Task MinimaxAdvisor_TakesAvailableCorner_H1()
+    {
+        IGame game = new OthelloGame();
+        string[] opening = ["D3", "E3", "F4", "G5", "F2", "E2", "F3", "G2"];
+
+        foreach (var move in opening)
+        {
+            var pos = new Position(move[1] - '1', move[0] - 'A');
+            Assert.True(game.TryMove(pos).Success);
+        }
+
+        IMoveAdvisor ai = new MinimaxAdvisor(maxDepth: 4);
+        var bestMove = await ai.SuggestAsync(game, CancellationToken.None);
+
+        Assert.Equal(new Position(0, 7), bestMove); // H1
+    }
 }

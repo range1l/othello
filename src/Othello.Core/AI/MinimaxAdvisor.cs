@@ -112,6 +112,14 @@ public sealed class MinimaxAdvisor : IMoveAdvisor
         }
     }
 
+    private static readonly ((int r, int c) Corner, (int r, int c)[] Adjacent)[] CornerRegions =
+[
+    ((0, 0), [(0, 1), (1, 0), (1, 1)]),
+    ((0, 7), [(0, 6), (1, 7), (1, 6)]),
+    ((7, 0), [(7, 1), (6, 0), (6, 1)]),
+    ((7, 7), [(7, 6), (6, 7), (6, 6)])
+];
+
     private static int Evaluate(IGame game, Cell aiPlayer)
     {
         if (game.IsOver)
@@ -121,23 +129,33 @@ public sealed class MinimaxAdvisor : IMoveAdvisor
             return -10_000;
         }
 
-        int score = 0;
-        for (int r = 0; r < IGame.Size; r++)
+    Span<bool> neutralized = stackalloc bool[64];
+    foreach (var (corner, adjacent) in CornerRegions)
+    {
+        if (game[corner.r, corner.c] != Cell.Empty)
         {
-            for (int c = 0; c < IGame.Size; c++)
-            {
-                var cell = game[r, c];
-                if (cell == aiPlayer)
-                    score += Weights[r, c];
-                else if (cell != Cell.Empty)
-                    score -= Weights[r, c];
-            }
+            foreach (var (ar, ac) in adjacent)
+                neutralized[ar * IGame.Size + ac] = true;
         }
+    }
 
-        // Бонус за мобильность (количество доступных ходов)
-        int mobility = game.ValidMoves().Count;
-        score += game.CurrentPlayer == aiPlayer ? mobility * 5 : -mobility * 5;
+        int score = 0;
+    for (int r = 0; r < IGame.Size; r++)
+    {
+        for (int c = 0; c < IGame.Size; c++)
+        {
+            var cell = game[r, c];
+            if (cell == Cell.Empty)
+                continue;
 
-        return score;
+            int weight = neutralized[r * IGame.Size + c] ? 0 : Weights[r, c];
+            score += cell == aiPlayer ? weight : -weight;
+        }
+    }
+
+    int mobility = game.ValidMoves().Count;
+    score += game.CurrentPlayer == aiPlayer ? mobility * 5 : -mobility * 5;
+
+    return score;
     }
 }
