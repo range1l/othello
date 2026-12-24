@@ -26,6 +26,7 @@ public partial class MainViewModel : ReactiveObject, IDisposable
     [Reactive] private string _adviceMessage = "";
     [Reactive] private bool _isThinking;
     [Reactive] private bool _isComputerTurn;
+    [Reactive] private bool _isAnimating;
 
     public bool HasAdvisor => _advisor != null;
 
@@ -94,7 +95,7 @@ public partial class MainViewModel : ReactiveObject, IDisposable
 
     private void MakeMove(CellViewModel cell)
     {
-        if (_disposed || IsGameOver)
+        if (_disposed || IsGameOver || IsAnimating)
             return;
 
         if (IsComputerTurn || _calculation != null || !TryMove(new Position(cell.Row, cell.Col)))
@@ -102,6 +103,19 @@ public partial class MainViewModel : ReactiveObject, IDisposable
             SystemSounds.Beep.Play();
             return;
         }
+
+        if (IsComputerTurn && !IsAnimating)
+            ((ICommand)AdviceCommand).Execute(null);
+    }
+
+    public void FinishFlip()
+    {
+        if (_disposed || !IsAnimating)
+            return;
+
+        foreach (var cell in Cells)
+            cell.FlipFrom = Cell.Empty;
+        IsAnimating = false;
 
         if (IsComputerTurn)
             ((ICommand)AdviceCommand).Execute(null);
@@ -113,13 +127,13 @@ public partial class MainViewModel : ReactiveObject, IDisposable
         if (!result.Success)
             return false;
 
-        Refresh(result.NextPlayerPassed);
+        Refresh(result);
         return true;
     }
 
     private async Task AdviseAsync()
     {
-        if (_disposed || _advisor == null || IsGameOver || _calculation != null)
+        if (_disposed || _advisor == null || IsGameOver || IsAnimating || _calculation != null)
             return;
 
         using var request = new CancellationTokenSource();
@@ -156,7 +170,7 @@ public partial class MainViewModel : ReactiveObject, IDisposable
                     return;
                 }
             }
-            while (IsComputerTurn);
+            while (IsComputerTurn && !IsAnimating);
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
@@ -173,23 +187,26 @@ public partial class MainViewModel : ReactiveObject, IDisposable
         }
     }
 
-    private void Refresh(bool nextPlayerPassed = false)
+    private void Refresh(MoveResult? result = null)
     {
         IsGameOver = _game.IsOver;
         IsComputerTurn = !IsGameOver && AgainstComputer && _game.CurrentPlayer == Cell.White;
         AdviceMessage = "";
-        UpdateCells();
-        UpdateStatus(nextPlayerPassed);
+        UpdateCells(result?.Flipped);
+        IsAnimating = Cells.Any(cell => cell.FlipFrom != Cell.Empty);
+        UpdateStatus(result?.NextPlayerPassed == true);
     }
 
-    private void UpdateCells()
+    private void UpdateCells(IReadOnlyList<Position>? flipped)
     {
         HashSet<Position> valid = IsGameOver ? [] : _game.ValidMoves().ToHashSet();
         foreach (var cell in Cells)
         {
             cell.IsHint = false;
+            var position = new Position(cell.Row, cell.Col);
+            cell.FlipFrom = flipped?.Contains(position) == true ? cell.State : Cell.Empty;
             cell.State = _game[cell.Row, cell.Col];
-            cell.IsValidMove = valid.Contains(new Position(cell.Row, cell.Col));
+            cell.IsValidMove = valid.Contains(position);
         }
     }
 

@@ -16,4 +16,10 @@ public partial class MainWindow : Window
         DataContext = viewModel;
         Closed += (_, _) => viewModel.Dispose();
     }
+
+    private void OnFlipCompleted(object? sender, EventArgs e)
+    {
+        if (DataContext is MainViewModel viewModel)
+            viewModel.FinishFlip();
+    }
 }

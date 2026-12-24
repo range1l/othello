@@ -33,6 +33,18 @@
             </Setter>
         </Style>
 
+        <Storyboard x:Key="FlipDisc" FillBehavior="Stop" Completed="OnFlipCompleted">
+            <DoubleAnimation Storyboard.TargetName="OldDisc"
+                             Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                             From="1" To="0" Duration="0:0:0.11" />
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Disc"
+                                           Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)">
+                <DiscreteDoubleKeyFrame Value="0" KeyTime="0:0:0" />
+                <DiscreteDoubleKeyFrame Value="0" KeyTime="0:0:0.11" />
+                <LinearDoubleKeyFrame Value="1" KeyTime="0:0:0.22" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+
         <DataTemplate x:Key="BoardCell">
             <Button Command="{Binding DataContext.CellClickCommand,
                               RelativeSource={RelativeSource AncestorType=ItemsControl}}"
@@ -61,7 +73,18 @@
                     <Ellipse x:Name="Marker" Width="10" Height="10" Fill="#A9E9CE" Visibility="Collapsed" />
                     <Ellipse x:Name="Hint" Width="29" Height="29" Stroke="#FFE49A" StrokeThickness="3"
                              Visibility="{Binding IsHint, Converter={StaticResource VisibleWhenTrue}}" />
-                    <Ellipse x:Name="Disc" Margin="5" Stroke="#40000000" StrokeThickness="1" Visibility="Collapsed" />
+                    <Ellipse x:Name="OldDisc" Margin="5" Stroke="#40000000" StrokeThickness="1"
+                             RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
+                        <Ellipse.RenderTransform>
+                            <ScaleTransform ScaleX="0" />
+                        </Ellipse.RenderTransform>
+                    </Ellipse>
+                    <Ellipse x:Name="Disc" Margin="5" Stroke="#40000000" StrokeThickness="1"
+                             RenderTransformOrigin="0.5,0.5" Visibility="Collapsed">
+                        <Ellipse.RenderTransform>
+                            <ScaleTransform />
+                        </Ellipse.RenderTransform>
+                    </Ellipse>
                 </Grid>
             </Button>
             <DataTemplate.Triggers>
@@ -79,6 +102,24 @@
                 <DataTrigger Binding="{Binding State}" Value="White">
                     <Setter TargetName="Disc" Property="Fill" Value="#FFFEF6" />
                     <Setter TargetName="Disc" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding FlipFrom}" Value="Black">
+                    <Setter TargetName="OldDisc" Property="Fill" Value="#19221E" />
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard Name="FromBlack" Storyboard="{StaticResource FlipDisc}" />
+                    </DataTrigger.EnterActions>
+                    <DataTrigger.ExitActions>
+                        <RemoveStoryboard BeginStoryboardName="FromBlack" />
+                    </DataTrigger.ExitActions>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding FlipFrom}" Value="White">
+                    <Setter TargetName="OldDisc" Property="Fill" Value="#FFFEF6" />
+                    <DataTrigger.EnterActions>
+                        <BeginStoryboard Name="FromWhite" Storyboard="{StaticResource FlipDisc}" />
+                    </DataTrigger.EnterActions>
+                    <DataTrigger.ExitActions>
+                        <RemoveStoryboard BeginStoryboardName="FromWhite" />
+                    </DataTrigger.ExitActions>
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -121,6 +162,9 @@
                                 </Trigger>
                                 <DataTrigger Binding="{Binding IsThinking}" Value="True">
                                     <Setter Property="Content" Value="Компьютер думает…" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsAnimating}" Value="True">
+                                    <Setter Property="IsEnabled" Value="False" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding IsGameOver}" Value="True">
                                     <Setter Property="IsEnabled" Value="False" />
