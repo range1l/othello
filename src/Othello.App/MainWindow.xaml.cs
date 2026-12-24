@@ -1,12 +1,13 @@
 using System.Windows;
 using Othello.App.ViewModels;
 using Othello.Core;
+using Othello.Core.AI;
 
 namespace Othello.App;
 
 public partial class MainWindow : Window
 {
-    public MainWindow() : this(new MainViewModel(() => new OthelloGame()))
+    public MainWindow() : this(new MainViewModel(() => new OthelloGame(), new MinimaxAdvisor()))
     {
     }
 
