@@ -5,6 +5,7 @@
         Background="#F3F6F2" Foreground="#17352C" FontFamily="Segoe UI"
         WindowStartupLocation="CenterScreen">
     <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="VisibleWhenTrue" />
         <Style x:Key="NewGameButton" TargetType="Button">
             <Setter Property="Background" Value="#165641" />
             <Setter Property="Foreground" Value="White" />
@@ -58,6 +59,8 @@
                 </Button.Template>
                 <Grid>
                     <Ellipse x:Name="Marker" Width="10" Height="10" Fill="#A9E9CE" Visibility="Collapsed" />
+                    <Ellipse x:Name="Hint" Width="29" Height="29" Stroke="#FFE49A" StrokeThickness="3"
+                             Visibility="{Binding IsHint, Converter={StaticResource VisibleWhenTrue}}" />
                     <Ellipse x:Name="Disc" Margin="5" Stroke="#40000000" StrokeThickness="1" Visibility="Collapsed" />
                 </Grid>
             </Button>
@@ -95,6 +98,55 @@
             <TextBlock Text="{Binding Status}" FontSize="18" FontWeight="SemiBold"
                        VerticalAlignment="Center" TextWrapping="Wrap" />
         </DockPanel>
+
+        <StackPanel DockPanel.Dock="Top" Margin="0,10,0,0"
+                    Visibility="{Binding HasAdvisor, Converter={StaticResource VisibleWhenTrue}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Command="{Binding AdviceCommand}" MinWidth="166"
+                        Padding="10,6">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource NewGameButton}">
+                            <Setter Property="Content" Value="Подсказка" />
+                            <Setter Property="Background" Value="#DCECE3" />
+                            <Setter Property="Foreground" Value="#17352C" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsComputerTurn}" Value="True">
+                                    <Setter Property="Content" Value="Ход компьютера" />
+                                </DataTrigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Foreground" Value="White" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Opacity" Value="0.75" />
+                                </Trigger>
+                                <DataTrigger Binding="{Binding IsThinking}" Value="True">
+                                    <Setter Property="Content" Value="Компьютер думает…" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsGameOver}" Value="True">
+                                    <Setter Property="IsEnabled" Value="False" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <CheckBox Content="Против компьютера" IsChecked="{Binding AgainstComputer}"
+                          VerticalAlignment="Center" VerticalContentAlignment="Center" FontSize="15"
+                          ToolTip="Вы играете чёрными. Смена режима начнёт новую партию." />
+            </DockPanel>
+            <TextBlock Text="{Binding AdviceMessage}" Foreground="#963B22" TextWrapping="Wrap"
+                       FontSize="14" TextAlignment="Center">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Margin" Value="0,8,0,0" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding AdviceMessage}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </StackPanel>
 
         <TextBlock DockPanel.Dock="Top" Text="{Binding PassMessage}" Margin="0,8,0,0"
                    Foreground="#80511B" FontSize="15" HorizontalAlignment="Center">

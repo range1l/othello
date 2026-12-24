@@ -11,6 +11,7 @@ public partial class CellViewModel : ReactiveObject
 
     [Reactive] private Cell _state;
     [Reactive] private bool _isValidMove;
+    [Reactive] private bool _isHint;
 
     public CellViewModel(int row, int col)
     {
